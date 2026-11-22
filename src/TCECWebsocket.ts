@@ -42,6 +42,7 @@ export class TCECWebSocket implements TournamentWebSocket {
   private live: boolean = true;
   private game: Chess960 = new Chess960();
   private event: CCCEventUpdate | null = null;
+  private openEventRequestId: number = 0;
 
   async send(msg: SocketMessageFromClient) {
     if (msg.type === "requestEvent") {
@@ -168,6 +169,7 @@ export class TCECWebSocket implements TournamentWebSocket {
         }
 
         this.live = false;
+        this.openEventRequestId++;
         this.openGame(gameNr, pgn);
 
         const game = new Chess960();
@@ -622,8 +624,12 @@ export class TCECWebSocket implements TournamentWebSocket {
     pgnURL: string,
     lc0URL: string,
     sfURL: string,
-    gameNr?: string
+    gameNr?: string,
+    retry?: { requestId: number; attempt: number }
   ) {
+    const requestId = retry?.requestId ?? ++this.openEventRequestId;
+    const attempt = retry?.attempt ?? 0;
+
     const responses = await Promise.allSettled([
       fetch(scheduleURL),
       fetch(crosstableURL),
@@ -658,20 +664,22 @@ export class TCECWebSocket implements TournamentWebSocket {
       schedule: scheduleParsed,
     });
 
+    if (requestId !== this.openEventRequestId) return;
+
     if (!result) {
-      // Retry
-      setTimeout(
-        () =>
-          this.openEvent(
-            scheduleURL,
-            crosstableURL,
-            pgnURL,
-            lc0URL,
-            sfURL,
-            gameNr
-          ),
-        1000
-      );
+      const delay = Math.min(30_000, 1000 * 2 ** attempt);
+      setTimeout(() => {
+        if (requestId !== this.openEventRequestId) return;
+        this.openEvent(
+          scheduleURL,
+          crosstableURL,
+          pgnURL,
+          lc0URL,
+          sfURL,
+          gameNr,
+          { requestId, attempt: attempt + 1 }
+        );
+      }, delay);
       return;
     }
 
@@ -896,6 +904,11 @@ export class TCECWebSocket implements TournamentWebSocket {
           { length: roundMatches },
           (_, localMatchIdx): z.infer<typeof CupMatch> => {
             const match = crosstable.matchresults.at(matchIdx++);
+            const matchResult = (idx: 0 | 1) => {
+              const m = match?.at(idx);
+              return typeof m === "number" ? undefined : m;
+            };
+
             const bronzeMatch =
               roundIdx === Math.log2(engines.length) - 1 && localMatchIdx === 1;
 
@@ -923,28 +936,26 @@ export class TCECWebSocket implements TournamentWebSocket {
             };
 
             const live =
-              (match?.at(0)?.name === present?.whiteId &&
-                match?.at(1)?.name === present?.blackId) ||
-              (match?.at(0)?.name === present?.blackId &&
-                match?.at(1)?.name === present?.whiteId);
+              (matchResult(0)?.name === present?.whiteId &&
+                matchResult(1)?.name === present?.blackId) ||
+              (matchResult(0)?.name === present?.blackId &&
+                matchResult(1)?.name === present?.whiteId);
 
             const engine0 =
               winner(previousRoundMatch0) ??
-              engines.find((engine) => engine.id === match?.at(0)?.name);
+              engines.find((engine) => engine.id === matchResult(0)?.name);
             const engine1 =
               winner(previousRoundMatch1) ??
-              engines.find((engine) => engine.id === match?.at(1)?.name);
+              engines.find((engine) => engine.id === matchResult(1)?.name);
 
             const points0 =
-              match?.at(0)?.name === engine0?.id
-                ? match?.at(0)?.origscore
-                : match?.at(1)?.origscore;
+              matchResult(0)?.name === engine0?.id
+                ? matchResult(0)?.origscore
+                : matchResult(1)?.origscore;
             const points1 =
-              match?.at(1)?.name === engine1?.id
-                ? match?.at(1)?.origscore
-                : match?.at(0)?.origscore;
-
-            console.log({ live, points0, points1, engine0, engine1 });
+              matchResult(1)?.name === engine1?.id
+                ? matchResult(1)?.origscore
+                : matchResult(0)?.origscore;
 
             return { live, points0, points1, engine0, engine1 };
           }
@@ -1086,6 +1097,7 @@ export class TCECWebSocket implements TournamentWebSocket {
   disconnect(): void {
     this.socket?.close();
     this.connected = false;
+    this.openEventRequestId++;
   }
 }
 

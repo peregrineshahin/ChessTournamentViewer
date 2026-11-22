@@ -76,7 +76,9 @@ export const cupMatchResult = z.object({
 
 const cupCrosstableSchema = z.object({
   CrossTable: z.record(z.string(), normalCrosstableSchema),
-  matchresults: z.array(z.tuple([cupMatchResult, cupMatchResult])),
+  matchresults: z.array(
+    z.tuple([cupMatchResult.or(z.number()), cupMatchResult.or(z.number())])
+  ),
 });
 
 export const crosstableSchema = z.union([
