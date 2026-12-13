@@ -161,8 +161,8 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
   return (
     <div
       ref={boardElementRef}
+      id={props.id}
       className={`board ${noCoordinates ? "noCoordinates" : ""}`}
-      {...props}
     />
   );
 });
