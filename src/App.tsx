@@ -43,6 +43,13 @@ function App() {
       (e) => {
         const state = usePopup.getState();
 
+        // typing in a field (event search, settings inputs) is not a hotkey
+        if (
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+          return;
+
         // TODO: cannot test that locally, need a deploy
         if (e.target instanceof HTMLDivElement) {
           const isTwitchInputElement = e.target.getAttribute("role");
