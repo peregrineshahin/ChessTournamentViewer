@@ -1,28 +1,130 @@
-:root,
+/* ------------------------------------------------------------------
+   Design tokens
+   The palette is the original CTV palette, given names and roles so
+   every component pulls from the same source.
+------------------------------------------------------------------- */
+:root {
+  /* Surfaces (the original app colors) */
+  --c-bg: #212121; /* page behind the panels */
+  --c-panel: #343434; /* panels */
+  --c-panel-2: #343434; /* cards and bars inside / beside panels */
+  --c-panel-3: #434343; /* hover */
+  --c-panel-4: #4d4d4d; /* pressed / selected */
+  --c-inset: #2a2a2a; /* alternating rows, wells */
+  --c-control: #323232; /* buttons, selects, inputs */
+  --c-control-border: #232323;
+  --c-border: #1a1a1a;
+  --c-line: rgba(255, 255, 255, 0.07); /* hairline dividers */
+  --c-line-strong: rgba(255, 255, 255, 0.12);
+
+  /* Text */
+  --c-text: #fafafa;
+  --c-text-2: #a1a1a1;
+  --c-text-3: #7a7a7a;
+
+  /* Semantic */
+  --c-accent: #3778e1;
+  --c-accent-soft: rgba(55, 120, 225, 0.18);
+  --c-win: #43a047;
+  --c-loss: #e53935;
+  --c-draw: #a1a1a1;
+  --c-book: #84a7b9;
+  --c-live: #5a7080;
+  --c-live-dot: #ef5350;
+  --c-board-light: #8ca2ad;
+
+  /* Type */
+  --font-ui: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* same stack the original app used for numbers */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* original type scale */
+  --font-xs: 0.8rem;
+  --font-sm: 0.9rem;
+  --font-md: 0.95rem;
+  --font-lg: 1rem;
+  --font-xl: 1.15rem;
+
+  /* Shape & rhythm */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --control-h: 2.25rem;
+  --topbar-h: 52px;
+  --playerbar-h: 48px;
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  /* legacy aliases still used by a few components */
+  --padding: var(--space-3);
+  --gap: var(--space-3);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150, 150, 150, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.35);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(150, 150, 150, 0.6);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Noto Sans", system-ui, sans-serif !important;
-  box-sizing: border-box;
-  background: #212121;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-ui) !important;
   font-size: var(--font-lg);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 
   --semi-blue-5: 55, 120, 225 !important;
   --semi-blue-6: 45, 100, 195 !important;
   --semi-blue-7: 35, 82, 165 !important;
-
   --semi-grey-7: 50, 50, 50 !important;
-
-  --semi-color-fill-0: #434343 !important;
-  --semi-color-primary-light-default: #4d4d4d !important;
+  --semi-color-fill-0: var(--c-panel-3) !important;
+  --semi-color-primary-light-default: var(--c-panel-4) !important;
 }
 
 * {
-  color: #fafafa;
+  color: var(--c-text);
+}
+
+a {
+  color: var(--c-text);
+}
+
+.mono,
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 cg-board {
-  background-color: #8ca2ad !important;
+  background-color: var(--c-board-light) !important;
   aspect-ratio: 1;
   cursor: default !important;
 }
@@ -37,86 +139,122 @@ h4 {
 pre {
   font-size: small;
   display: inline;
-  color: #a1a1a1;
-  background: #232323;
+  color: var(--c-text-2);
+  background: var(--c-inset);
   padding: 0.25rem 0.375rem;
   border-radius: 4px;
 }
 
+:focus-visible {
+  outline: 2px solid var(--c-accent) !important;
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------
+   Semi UI overrides: flat, compact controls in the CTV palette
+------------------------------------------------------------------- */
 .semi-button,
 .semi-select,
 .semi-tree-select {
-  outline: none !important;
-  border: 1px solid #232323 !important;
-  background: #323232 !important;
-  padding: 0.5rem 0.625rem !important;
+  outline: none;
+  border: 1px solid var(--c-control-border) !important;
+  background: var(--c-control) !important;
+  padding: 0 0.75rem !important;
   cursor: pointer !important;
-  border-radius: 4px !important;
+  border-radius: var(--r-sm) !important;
   font-size: var(--font-sm) !important;
   line-height: 1.25 !important;
-  height: 2.25rem !important;
+  height: var(--control-h) !important;
   font-weight: 400 !important;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
 
   &:hover {
-    background: #434343 !important;
+    background: var(--c-panel-3) !important;
   }
 
   &:active,
   &.active {
-    background: #4d4d4d !important;
+    background: var(--c-panel-4) !important;
   }
+}
+
+.semi-button-disabled:not(.active),
+.semi-button-disabled:not(.active):hover {
+  opacity: 0.45;
+  cursor: default !important;
+  background: var(--c-control) !important;
+}
+
+.semi-button-disabled.active {
+  background: var(--c-panel-4) !important;
+}
+
+/* a selected segment is disabled to prevent re-clicks, but must read as "on" */
+.semi-button-disabled.active,
+.semi-button-disabled.active * {
+  cursor: default !important;
+  color: var(--c-text) !important;
+}
+
+.semi-button-content,
+.semi-button-content * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .semi-input-wrapper {
   outline: none !important;
-  border: 1px solid #232323 !important;
-  background: #323232 !important;
+  border: 1px solid var(--c-control-border) !important;
+  background: var(--c-control) !important;
   cursor: pointer !important;
-  border-radius: 4px !important;
+  border-radius: var(--r-sm) !important;
   font-size: var(--font-sm) !important;
   width: 100px !important;
 
   &:hover {
-    background: #434343 !important;
+    background: var(--c-panel-3) !important;
   }
 
   &:active {
-    background: #4d4d4d !important;
+    background: var(--c-panel-4) !important;
   }
 }
 
 .semi-input-number-suffix-btns {
-  border: 1px solid #232323 !important;
-  background: #323232 !important;
+  border: 1px solid var(--c-control-border) !important;
+  background: var(--c-control) !important;
 }
 
 .semi-input-number-button:hover {
-  background: #434343 !important;
+  background: var(--c-panel-3) !important;
 }
 
 .semi-input-number-button:active {
-  background: #4d4d4d !important;
+  background: var(--c-panel-4) !important;
 }
 
 .closeButton {
-  background: #c62828 !important;
-  color: #fff !important;
-  border: 1px solid #8e0000 !important;
-  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--c-text-2) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--r-sm) !important;
   cursor: pointer !important;
-  font-size: var(--font-md) !important;
+  font-size: var(--font-lg) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   aspect-ratio: 1 / 1 !important;
-  margin: 0 auto !important;
   padding: 0 !important;
-  width: 28px !important;
-  height: 28px !important;
+  width: var(--control-h) !important;
+  height: var(--control-h) !important;
 }
 
 .closeButton:hover {
-  background: #b71c1c !important;
+  background: var(--c-panel-3) !important;
+  color: var(--c-text) !important;
 }
 
 .semi-select-selection,
@@ -129,33 +267,34 @@ pre {
   display: none !important;
 }
 
+.semi-select-option-list-wrapper {
+  padding: 0 !important;
+}
+
 .semi-tooltip-content:has(.semi-popover) {
-  background: #323232;
-  border: 1px solid #232323 !important;
-  border-radius: 4px !important;
+  background: var(--c-panel-2);
+  border: 1px solid var(--c-border) !important;
+  border-radius: var(--r-md) !important;
   overflow: hidden;
+  box-shadow: var(--shadow-pop);
 }
 
 .semi-tooltip-wrapper:not(:has(.semi-popover)) {
-  border: 1px solid #232323 !important;
+  border: 1px solid var(--c-border) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--c-panel-2) !important;
+  font-size: var(--font-sm) !important;
 }
 
 .semi-tooltip-icon-arrow {
-  color: #323232 !important;
+  color: var(--c-panel-2) !important;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 var(--c-border))
+    drop-shadow(1px 0 0 var(--c-border)) drop-shadow(-1px 0 0 var(--c-border));
 
   path {
     color: inherit;
   }
-}
-
-.semi-tooltip-icon-arrow {
-  overflow: visible;
-  filter: drop-shadow(0 1px 0 #232323) drop-shadow(1px 0 0 #232323)
-    drop-shadow(-1px 0 0 #232323);
-}
-
-.semi-select-option-list-wrapper {
-  padding: 0 !important;
 }
 
 .semi-input-wrapper.semi-tree-input {
@@ -171,19 +310,14 @@ pre {
   width: max-content !important;
 
   .semi-button-first {
-    border-radius: 4px 0 0 4px !important;
+    border-radius: var(--r-sm) 0 0 var(--r-sm) !important;
     margin-right: 0 !important;
     border-right: none !important;
   }
 
   .semi-button-last {
-    border-radius: 0 4px 4px 0 !important;
+    border-radius: 0 var(--r-sm) var(--r-sm) 0 !important;
   }
-}
-
-.semi-button-split .semi-button-split iframe {
-  outline: none !important;
-  border: 1px solid #232323 !important;
 }
 
 label {
