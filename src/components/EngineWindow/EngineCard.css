@@ -1,133 +1,149 @@
+/* Engine card: name bar, PV board + PV line, stats bar. The card fills
+   its grid cell; the PV area adapts to its shape like the main board. */
 .engineComponent {
+  container: card / size;
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
-  background: #343434;
-  border: 1px solid #1a1a1a;
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  margin-bottom: var(--gap);
-  position: relative;
-  height: calc(96px + 4px + var(--engine-board-width)) !important;
-  overflow: hidden;
-}
-
-.engineComponent:last-child {
-  margin-bottom: 0;
-}
-
-.engineComponent .engineLeftSection {
-  display: flex;
-  flex-direction: column;
+  min-height: 0;
   min-width: 0;
+  border-radius: var(--r-md);
+  background: var(--c-panel-2);
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+  position: relative;
 }
 
-.engineComponent hr {
-  background: #434343;
-  border: none;
-  height: 1px;
-  margin: 0;
-  flex-shrink: 0;
+.engineComponent > .engineMinimal {
+  flex: none;
+  border-bottom: 1px solid var(--c-line);
 }
 
-.engineComponent .engineName {
-  display: flex;
-  align-items: center;
-  font-weight: bold;
-  text-wrap: break-spaces;
-  white-space: nowrap;
+/* the PV area takes the card's remaining height and is a size container */
+.engineComponent .engineRightSection {
+  flex: 1;
+  min-height: 0;
+  container: pv / size;
 }
 
+.engineComponent .pvLayout {
+  --pv-line-min: 8rem; /* narrowest PV line beside the board */
+  --pv-line-min-h: 4.5rem; /* shortest PV line under the board */
+  height: 100%;
+  display: grid;
+  grid-template-areas: "board moves";
+}
+
+.engineComponent .pvBoard {
+  grid-area: board;
+  width: var(--pv-board);
+  height: var(--pv-board);
+}
+
+.engineComponent .pvBoard .board,
+.engineComponent .pvBoard cg-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.engineComponent .pvLayout > .movesWindow {
+  grid-area: moves;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* wider than tall: board at full height, the line fills the width */
+@container pv (aspect-ratio >= 1) {
+  .engineComponent .pvLayout {
+    --pv-board: min(100cqh, 100cqw - var(--pv-line-min));
+    grid-template-columns: var(--pv-board) minmax(var(--pv-line-min), 1fr);
+    grid-template-rows: 100%;
+  }
+}
+
+/* taller than wide: board on top (centered), the line below */
+@container pv (aspect-ratio < 1) {
+  .engineComponent .pvLayout {
+    --pv-board: min(100cqw, 100cqh - var(--pv-line-min-h));
+    grid-template-columns: 1fr var(--pv-board) 1fr;
+    grid-template-rows: var(--pv-board) minmax(var(--pv-line-min-h), 1fr);
+    grid-template-areas:
+      ". board ."
+      "moves moves moves";
+  }
+
+  .engineComponent .pvLayout > .movesWindow {
+    border-top: 1px solid var(--c-line);
+  }
+}
+
+/* too short for a readable mini board: show the line only (the main
+   board already draws every engine's and kibitzer's arrow) */
+@container pv (max-height: 96px) {
+  .engineComponent .pvBoard {
+    display: none;
+  }
+
+  .engineComponent .pvLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "moves";
+  }
+}
+
+/* The PV line is the board's move list (MoveList.css): numbered rows
+   with striped backgrounds that scroll, and more columns when the list is
+   wide. A card has little height, so the list shows whole rows only: its
+   height snaps down to a number of rows and the leftover space is split
+   above and below (a short kibitzer card shows two clean rows rather than
+   one and a half). */
+@supports (height: round(down, 100%, 1px)) {
+  .engineComponent .pvLayout > .movesWindow {
+    justify-content: center;
+  }
+
+  .engineComponent .moveList {
+    flex: none;
+    padding-block: 0;
+    height: max(var(--movelist-row), round(down, 100%, var(--movelist-row)));
+  }
+}
+
+/* stats: one slim bar, label over value */
 .engineComponent .engineInfoTable {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  justify-content: center;
-  font-size: var(--font-sm);
-  height: 48px !important;
-  overflow: hidden;
-  padding: 0.2rem 0 0.5rem;
   text-align: center;
-}
-
-.engineComponent .engineInfoEval {
-  font-weight: bold;
-  font-size: var(--font-xl);
+  border-top: 1px solid var(--c-line);
+  padding: 3px 4px;
+  flex: none;
 }
 
 .engineComponent .engineField {
-  padding: 0.125rem;
-  white-space: nowrap;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 .engineComponent .engineField .key {
-  color: #a1a1a1;
-}
-
-.engineComponent .engineField .value,
-.engineComponent .enginePv,
-.engineComponent .engineEval {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+  color: var(--c-text-2);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .engineComponent .engineField .value {
-  white-space: nowrap;
-}
-
-.engineComponent .engineRightSection {
-  display: flex;
-  height: calc(var(--engine-board-width)) !important;
-  transition: height 0.2s;
-  overflow: hidden;
-}
-
-.engineComponent:has(.engineRightSection) {
-  --engine-board-width: calc(
-    (var(--board-size) - 2 * 96px - 2 * 4px - 1 * var(--gap)) / 2
-  );
-  --engine-card-movelist-width: calc(100% - var(--engine-board-width));
-}
-
-.engineComponent .board {
-  border-radius: 4px;
-  height: calc(var(--engine-board-width)) !important;
-  width: calc(var(--engine-board-width)) !important;
-  min-width: calc(var(--engine-board-width)) !important;
-  overflow: hidden;
-}
-
-.engineComponent .board cg-container {
-  height: calc(var(--engine-board-width)) !important;
-  width: calc(var(--engine-board-width)) !important;
-}
-
-.engineComponent .movesWindow {
-  overflow-y: auto;
-  width: var(--engine-card-movelist-width);
-  min-width: var(--engine-card-movelist-width);
-}
-
-.engineComponent .enginePv {
-  --pv-rows: 3;
-  line-height: 1rem;
-  height: calc(var(--pv-rows) * 1rem);
-  overflow: hidden;
-  display: flex;
-  column-gap: 1ch;
-  flex-wrap: wrap;
-}
-
-.engineComponent .enginePv .pvMove:first-child {
-  margin-left: 1ch;
-}
-
-.engineComponent .enginePv,
-.engineComponent .enginePv .pvMove {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-sm);
-  color: #a1a1a1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 1750px) {
+/* a very short card keeps the name, eval and line; the stats go first */
+@container card (max-height: 8rem) {
+  .engineComponent .engineInfoTable {
+    display: none;
+  }
 }

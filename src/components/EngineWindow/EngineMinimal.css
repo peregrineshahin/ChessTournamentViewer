@@ -1,54 +1,34 @@
-.engineMinimal .engineInfoTable {
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr;
-}
-
-.engineMinimal .engineField .key {
-  font-size: 0;
-}
-
-.engineMinimal .engineField .key::first-letter {
-  font-size: var(--font-sm);
-}
-
-.engineMinimal .engineField .value {
-  margin-left: 1rem;
-}
-
 .engineMinimal {
-  height: 48px !important;
+  height: var(--playerbar-h);
+  flex-shrink: 0;
   overflow: hidden;
   display: grid;
-  grid-template-columns: auto 1fr 11rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: flex-start;
-  padding: 0.125rem 0.25rem;
-  background: #343434;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  background: var(--c-panel-2);
+  position: relative;
 }
 
-.engineMinimal.borderRadiusBottom {
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-}
-
-.engineMinimal.borderRadiusTop {
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
-}
-
-.engineMinimal hr {
-  background: #434343;
-  border: none;
-  height: 1px;
-  margin: 0;
+.engineMinimal .engineLogo {
+  margin: 0 !important;
+  display: block;
 }
 
 .engineMinimal .engineDetails {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  max-width: 100%;
-  margin: 0 8px 0 4px;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.engineMinimal .engineDetailsRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
 }
 
 .engineMinimal .engineName {
@@ -61,24 +41,21 @@
 
 .engineMinimal .engineInfoIcon {
   cursor: pointer;
-  fill: #a1a1a1;
-  min-width: 16px;
+  fill: var(--c-text-3);
+  min-width: 14px;
+  font-size: 14px;
 }
 
-.engineMinimal .engineDetailsRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.engineMinimal .engineInfoIcon:hover {
+  fill: var(--c-text);
 }
 
 .engineMinimal .engineVersion {
-  text-transform: lowercase;
-  color: #a1a1a1;
+  color: var(--c-text-3);
   font-size: var(--font-xs);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  max-width: 100%;
   display: block;
 }
 
@@ -87,78 +64,48 @@
   flex-direction: column;
   max-height: 300px;
   overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
 }
 
 .engineMinimal .engineOutput {
   display: flex;
-  width: 100%;
-  overflow: hidden;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 0 0 0 auto;
-  font-weight: bold;
-}
-
-.engineMinimal .engineOutput .engineEvaluation {
-  text-align: right;
-  margin-right: 0.5rem;
-}
-
-.engineMinimal .engineInfoTable {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0.5rem 1rem;
-  row-gap: 0.25rem;
-  column-gap: 2rem;
-  font-size: var(--font-sm);
-}
-
-.engineMinimal .engineField {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-}
-
-.engineMinimal .engineField .key {
-  color: #a1a1a1;
-}
-
-.engineMinimal .engineField .value,
-.engineMinimal .enginePv,
-.engineMinimal .engineOutput {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  gap: var(--space-2);
+  font-weight: bold;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.engineMinimal .enginePv {
-  --pv-rows: 3;
-  line-height: 1rem;
-  height: calc(var(--pv-rows) * 1rem);
-  overflow: hidden;
-
-  display: flex;
-  column-gap: 1ch;
-  flex-wrap: wrap;
+.engineMinimal .engineEvaluation {
+  font-size: var(--font-md);
+  min-width: 4ch;
+  text-align: right;
 }
 
-.engineMinimal .enginePv .pvMove:first-child {
-  margin-left: 1ch;
+.engineMinimal .engineTime {
+  font-size: var(--font-md);
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--c-inset);
+  color: var(--c-text-2);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.engineMinimal .enginePv,
-.engineMinimal .enginePv .pvMove {
-  font-size: var(--font-sm);
-  color: #a1a1a1;
+/* the side to move gets a lit clock */
+.engineMinimal.toMove .engineTime {
+  background: var(--c-text);
+  color: #1b1b1b;
 }
 
-@media (max-width: 775px) {
-  .engineMinimal {
-    border: 1px solid #1a1a1a;
-  }
-  .engineMinimal:first-child {
-    border-bottom: none;
-  }
-  .engineMinimal:last-child {
-    border-top: none;
+.engineMinimal.toMove .engineTime * {
+  color: inherit;
+}
+
+@container (max-width: 260px) {
+  .engineMinimal .engineVersion {
+    display: none;
   }
 }

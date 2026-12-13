@@ -1,19 +1,15 @@
 import { useState } from "react";
 import { Schedule } from "./Schedule";
-import { TwitchChat } from "./TwitchChat";
 import { useEventStore } from "@/context/EventContext";
 import { Select, Button } from "@douyinfe/semi-ui";
 import { LuDownload } from "react-icons/lu";
 import { toTitleCaseTCEC } from "@/utils";
-
-const TABS = ["Schedule", "Chat"] as const;
-type Tab = (typeof TABS)[number];
+import { Spinner } from "../Loading";
 
 export const ScheduleWindow = () => {
-  const [activeTab, setActiveTab] = useState<Tab>("Schedule");
-
   const engines = useEventStore((state) => state.engines);
   const activeEvent = useEventStore((state) => state.activeEvent);
+  const activeGame = useEventStore((state) => state.activeGame);
 
   const isEventRunning = useEventStore(
     (state) => state.activeEvent?.tournamentDetails.schedule.present
@@ -36,25 +32,15 @@ export const ScheduleWindow = () => {
   }
 
   return (
-    <div className="scheduleWindow">
-      <div className="scheduleWindowTabs">
-        {TABS.map((tab) => (
-          <Button
-            key={tab}
-            className={activeTab === tab ? "active" : ""}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </Button>
-        ))}
-
+    <div className="panel scheduleWindow">
+      <div className="panelToolbar">
         <Select
           onChange={(value) => setSelectedEngineId(value as string)}
           multiple={false}
-          style={{ width: 140 }}
+          style={{ width: 170 }}
           value={selectedEngineId}
           optionList={[
-            { value: "", label: "All Engines" },
+            { value: "", label: "All engines" },
             ...engines.map((engine) => ({
               value: engine.id,
               label: engine.name,
@@ -62,28 +48,24 @@ export const ScheduleWindow = () => {
             })),
           ]}
         />
-
+        <div className="spacer" />
         {eventDownloadUrl && (
           <a target="_blank" href={eventDownloadUrl}>
-            <Button title="Download Event Log">
+            <Button title="Download event PGN / log">
               <LuDownload />
             </Button>
           </a>
         )}
       </div>
 
-      <div
-        className="tab"
-        style={activeTab === "Schedule" ? { display: "none" } : undefined}
-      >
-        <TwitchChat />
-      </div>
-
-      <div
-        className="tab"
-        style={activeTab === "Chat" ? { display: "none" } : undefined}
-      >
-        <Schedule selectedEngineId={selectedEngineId} />
+      <div className="panelBody">
+        {activeEvent && activeGame ? (
+          <Schedule selectedEngineId={selectedEngineId} />
+        ) : (
+          <div className="sectionSpinner">
+            <Spinner />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EnginePV } from "./EnginePV";
 import { EngineStats } from "./EngineStats";
 import "./EngineWindowMobile.css";
-import { KibitzerTableHeader } from "./EngineWindow";
+import { KibitzerTableHeader } from "./KibitzerTableHeader";
 import type { EngineColor } from "../../LiveInfo";
 import { Button } from "@douyinfe/semi-ui";
 

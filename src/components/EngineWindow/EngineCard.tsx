@@ -4,7 +4,6 @@ import { SkeletonBlock, SkeletonText } from "../Loading";
 import { MoveList } from "../MoveList";
 import { buildPvGame, formatLargeNumber, normalizePv } from "../../utils";
 import { Chess, Chess960 } from "../../chess.js/chess";
-import { useMediaQuery } from "react-responsive";
 import { useKibitzerBoard } from "../../hooks/BoardHook";
 import type { EngineColor } from "../../LiveInfo";
 import { useLiveInfo } from "../../context/LiveInfoContext";
@@ -85,42 +84,37 @@ const EngineCard = memo(({ color }: EngineCardProps) => {
         ["Hashfull", data.hashfull ?? "-"],
       ];
 
-  const isMobile = useMediaQuery({ maxWidth: 1400 });
-
   const safeFen = fen ?? new Chess().fen();
   const moveNumberOffset = new Chess960(safeFen).moveNumber() - 1;
 
   return (
     <div className={`engineComponent ${loading ? "loading" : ""}`}>
-      <EngineMinimal color={color} />
+      <EngineMinimal
+        color={color}
+        hideOutput={color === "white" || color === "black"}
+      />
 
-      <hr />
+      <div className="engineRightSection">
+        {loading && <SkeletonBlock width="100%" height="100%" />}
 
-      {!isMobile && (
-        <div className={"engineRightSection"}>
-          {loading && <SkeletonBlock width="100%" />}
+        {!loading && moves && (
+          <div className="pvLayout">
+            <div className="pvBoard">{Board}</div>
 
-          {!loading && moves && (
-            <>
-              {Board}
-
-              <MoveList
-                startFen={safeFen}
-                moves={moves}
-                currentMoveNumber={currentMoveNumber}
-                setCurrentMoveNumber={setCurrentMoveNumber}
-                controllers={false}
-                disagreementMoveIndex={
-                  pvDisagreementPoint !== -1 ? pvDisagreementPoint : undefined
-                }
-                moveNumberOffset={moveNumberOffset}
-              />
-            </>
-          )}
-        </div>
-      )}
-
-      {!isMobile && <hr />}
+            <MoveList
+              startFen={safeFen}
+              moves={moves}
+              currentMoveNumber={currentMoveNumber}
+              setCurrentMoveNumber={setCurrentMoveNumber}
+              controllers={false}
+              disagreementMoveIndex={
+                pvDisagreementPoint !== -1 ? pvDisagreementPoint : undefined
+              }
+              moveNumberOffset={moveNumberOffset}
+            />
+          </div>
+        )}
+      </div>
 
       <div className="engineInfoTable">
         {fields.map(([label, value]) => (
