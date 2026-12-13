@@ -1,75 +1,70 @@
-.popup .settings {
+.settings {
   display: flex;
   flex-direction: column;
-  padding: 1rem;
 }
 
-.popup .settingsHeader {
+.settingsSection {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
-  gap: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--c-line);
 }
 
-.popup .settingsHeader .closeButton {
-  margin-right: 0 !important;
+.settingsSection small {
+  color: var(--c-text-2);
+  font-size: var(--font-sm);
+  line-height: 1.5;
 }
 
-.popup .settings .engineSettings {
-  display: flex;
-  gap: 1rem;
-  row-gap: 0;
-  flex-wrap: wrap;
-  margin: 0.5rem 0 1rem 0;
+.settingsSection small a {
+  color: var(--c-text);
 }
 
-.popup .settings .applySettings {
-  width: fit-content;
-}
-
-.popup .settings small {
+.settingsSection pre {
+  display: block;
   width: 100%;
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
 }
 
-.topBar .settingsRow {
-  margin-left: auto;
+.settingsInputs {
   display: flex;
-  overflow: hidden;
-  gap: var(--gap);
-  justify-content: flex-end;
-
-  .providerTabs {
-    display: flex;
-
-    button {
-      border-radius: 0;
-
-      &:not(:last-child) {
-        border-right: none;
-      }
-
-      &:first-child {
-        border-radius: 4px 0 0 4px;
-      }
-
-      &:last-child {
-        border-radius: 0 4px 4px 0;
-      }
-
-      &:hover:not(:disabled) {
-        background: #434343;
-      }
-
-      &:disabled {
-        background: #4d4d4d;
-        cursor: default;
-      }
-    }
-  }
+  gap: var(--space-4);
+  flex-wrap: wrap;
 }
 
-@media (max-width: 775px) {
-  .topBar .settingsRow {
-    margin-left: 0;
-  }
+.settingsInputs label {
+  color: var(--c-text-2);
+  margin-bottom: var(--space-1);
+}
+
+.settingsInputs .semi-input-number,
+.settingsInputs .semi-input-wrapper {
+  width: 140px !important;
+}
+
+.settingsFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-panel-2);
+}
+
+.primaryButton {
+  background: var(--c-accent) !important;
+  border-color: rgba(0, 0, 0, 0.3) !important;
+  min-width: 96px;
+}
+
+.primaryButton:hover {
+  background: rgb(var(--semi-blue-6)) !important;
+}
+
+.primaryButton,
+.primaryButton * {
+  color: #fff !important;
 }
