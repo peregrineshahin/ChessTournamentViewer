@@ -336,7 +336,9 @@ const MoveList = memo(
           )}
 
           {moves.reduce((acc, _, i) => {
-            if (i % 2 === 0) {
+            // when black moves first, pairs start one ply later and the
+            // last one can fall past the end
+            if (i % 2 === 0 && i + pairStart < moves.length) {
               const idx = i + pairStart;
               const moveNumber =
                 moveNumberOffset +
