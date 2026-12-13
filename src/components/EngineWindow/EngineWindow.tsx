@@ -7,7 +7,6 @@ import { EngineLogo } from "./EngineLogo";
 import { EngineStats } from "./EngineStats";
 import { EnginePV } from "./EnginePV";
 import { useLiveInfo } from "../../context/LiveInfoContext";
-import { useClocks } from "../../hooks/useClocks";
 import type { EngineColor } from "../../LiveInfo";
 import { shallow } from "zustand/shallow";
 import { useInterval } from "../../hooks/useInterval";
@@ -19,8 +18,6 @@ type Tab = (typeof TABS)[number];
 const PLAYING_ENGINES = ["white", "black"] as const;
 
 export function EngineWindow() {
-  useClocks();
-
   const [activeKibitzers, setActiveKibitzers] = useState<
     ("red" | "green" | "blue")[]
   >([]);

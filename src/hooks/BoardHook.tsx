@@ -1,34 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chess, Chess960 } from "../chess.js/chess";
 import {
   Board as BoardComponent,
   type BoardHandle,
   type BoardProps,
 } from "../components/BoardWindow/Board";
-import { useLiveInfo } from "../context/LiveInfoContext";
-import { getLiveInfosForMove } from "../LiveInfo";
+import {
+  setMainBoardHandle,
+  updateMainBoard,
+} from "../components/BoardWindow/mainBoard";
 
 export function useLiveBoard({ animated, id }: BoardProps) {
-  const boardHandle = useRef<BoardHandle>(null);
-
-  const updateBoard = useCallback((bypassRateLimit: boolean = false) => {
-    const { game, currentMoveNumber, liveEngineData } = useLiveInfo.getState();
-
-    boardHandle.current?.updateBoard(
-      game,
-      currentMoveNumber,
-      getLiveInfosForMove(
-        liveEngineData,
-        currentMoveNumber,
-        game.turnAt(currentMoveNumber)
-      ),
-      bypassRateLimit
-    );
-  }, []);
-
   return {
-    Board: <BoardComponent id={id} ref={boardHandle} animated={animated} />,
-    updateBoard,
+    Board: (
+      <BoardComponent id={id} ref={setMainBoardHandle} animated={animated} />
+    ),
+    updateBoard: updateMainBoard,
   };
 }
 

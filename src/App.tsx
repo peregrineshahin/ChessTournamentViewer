@@ -20,9 +20,8 @@ import { Popup } from "./components/Popup/Popup";
 
 import { LocaleProvider } from "@douyinfe/semi-ui";
 import en_US from "@douyinfe/semi-ui/lib/es/locale/source/en_US";
-import { useEffect } from "react";
-import { usePopup } from "./context/PopupContext";
-import { useEventStore } from "./context/EventContext";
+import { useTournamentConnection } from "./hooks/useTournamentConnection";
+import { useHotkeys } from "./hooks/useHotkeys";
 
 Chart.register(
   CategoryScale,
@@ -35,50 +34,8 @@ Chart.register(
 );
 
 function App() {
-  useEffect(() => {
-    const controller = new AbortController();
-
-    window.addEventListener(
-      "keydown",
-      (e) => {
-        const state = usePopup.getState();
-
-        // typing in a field (event search, settings inputs) is not a hotkey
-        if (
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement
-        )
-          return;
-
-        // TODO: cannot test that locally, need a deploy
-        if (e.target instanceof HTMLDivElement) {
-          const isTwitchInputElement = e.target.getAttribute("role");
-
-          if (isTwitchInputElement) {
-            e.stopPropagation();
-            return;
-          }
-        }
-
-        // can add/modify hotkeys there
-        if (e.code === "Escape") {
-          state.setPopupState("none");
-        } else if (e.code === "KeyC") {
-          const isCup =
-            !!useEventStore.getState().activeEvent?.tournamentDetails
-              .cupMatches;
-          state.setPopupState(isCup ? "cupBrackets" : "crosstable");
-        } else if (e.code === "KeyS") {
-          state.setPopupState("settings");
-        }
-      },
-      { signal: controller.signal }
-    );
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
+  useTournamentConnection();
+  useHotkeys();
 
   return (
     <LocaleProvider locale={en_US}>
