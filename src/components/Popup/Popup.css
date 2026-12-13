@@ -1,16 +1,13 @@
-.app:has(.popup),
-body:has(.popup) {
+body:has(.popup),
+body:has(.modalBackdrop) {
   overflow: hidden;
 }
 
+/* full-screen view (cup brackets) */
 .popup {
   position: fixed;
-  background: #2a2a2a;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100dvh;
-
+  background: var(--c-panel);
+  inset: 0;
   z-index: 100;
   overflow: auto;
 }

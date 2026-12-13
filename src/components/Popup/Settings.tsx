@@ -1,4 +1,3 @@
-import { MdOutlineClose } from "react-icons/md";
 import "./Settings.css";
 import { memo, useState } from "react";
 import { saveSettings } from "../../LocalStorage";
@@ -28,87 +27,77 @@ export const Settings = memo(() => {
     settings.setKibitzerSettings({ hash, threads, enableKibitzer });
 
     if (showCoordinates !== settings.showCoordinates) location.reload();
+    else setPopupState("none");
   }
 
   return (
     <div className="settings">
-      <div className="settingsHeader">
-        <h4>Kibitzer Settings</h4>
-        <Button
-          className="closeButton"
-          onClick={() => setPopupState("none")}
-          title="Close"
-        >
-          <MdOutlineClose />
-        </Button>
-      </div>
-
-      <div className="engineSettings">
+      <section className="settingsSection">
+        <h4>Kibitzer</h4>
         <Checkbox
           onChange={(e) => setEnableKibitzer(!!e.target.checked)}
           defaultChecked={enableKibitzer}
         >
-          Enable Kibitzer
+          Enable kibitzer
         </Checkbox>
-      </div>
 
-      <div className="engineSettings">
-        <div className="input">
-          <label htmlFor="hash">Hash</label>
-          <InputNumber
-            id="hash"
-            value={hash}
-            onChange={(value) => setHash(Number(value))}
-          />
-        </div>
-        <div className="input">
-          <label htmlFor="threads">Threads</label>
-          <InputNumber
-            id="threads"
-            value={threads}
-            onChange={(value) => setThreads(Number(value))}
-          />
+        <div className="settingsInputs">
+          <div className="input">
+            <label htmlFor="hash">Hash (MB)</label>
+            <InputNumber
+              id="hash"
+              value={hash}
+              min={1}
+              onChange={(value) => setHash(Number(value))}
+            />
+          </div>
+          <div className="input">
+            <label htmlFor="threads">Threads</label>
+            <InputNumber
+              id="threads"
+              value={threads}
+              min={1}
+              onChange={(value) => setThreads(Number(value))}
+            />
+          </div>
         </div>
         <small>
-          The 'Threads' setting only applies to native kibitzers, not to
-          Stockfish WASM
+          The Threads setting only applies to native kibitzers, not to Stockfish
+          WASM.
         </small>
-      </div>
+      </section>
 
-      <div className="settingsHeader">
-        <h4>Native Kibitzers</h4>
-      </div>
-
-      <div className="engineSettings">
+      <section className="settingsSection">
+        <h4>Native kibitzers</h4>
         <small>
-          In order to use local UCI engines as kibitzers, download{" "}
+          To use a local UCI engine as a kibitzer, download{" "}
           <a
             href="https://github.com/Yoshie2000/ChessTournamentViewer/blob/main/native_kibitzer.py"
             target="_blank"
           >
             native_kibitzer.py
           </a>{" "}
-          and run it using{" "}
-          <pre>python native_kibitzer.py /path/to/uci/engine</pre>
+          and run it with
         </small>
-      </div>
+        <pre>python native_kibitzer.py /path/to/uci/engine</pre>
+      </section>
 
-      <div className="settingsHeader">
-        <h4>UI Settings</h4>
-      </div>
-
-      <div className="engineSettings">
+      <section className="settingsSection">
+        <h4>Display</h4>
         <Checkbox
           onChange={(e) => setShowCoordinates(!!e.target.checked)}
           defaultChecked={showCoordinates}
         >
-          Show Board Coordinates
+          Show board coordinates
         </Checkbox>
-      </div>
+      </section>
 
-      <Button className="applySettings" onClick={applySettings}>
-        Apply Settings
-      </Button>
+      <footer className="settingsFooter">
+        <Button onClick={() => setPopupState("none")}>Cancel</Button>
+        <Button className="primaryButton" onClick={applySettings}>
+          Apply
+        </Button>
+      </footer>
     </div>
   );
 });
