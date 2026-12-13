@@ -88,77 +88,79 @@ function LayoutMenu() {
   );
 }
 
-export const TopBar = memo(() => {
-  const activeEvent = useEventStore((state) => state.activeEvent);
-  const activeProvider = useEventStore((state) => state.activeProvider);
-  const setActiveProvider = useEventStore((state) => state.setActiveProvider);
+export const TopBar = memo(
+  ({ showLayoutMenu = true }: { showLayoutMenu?: boolean }) => {
+    const activeEvent = useEventStore((state) => state.activeEvent);
+    const activeProvider = useEventStore((state) => state.activeProvider);
+    const setActiveProvider = useEventStore((state) => state.setActiveProvider);
 
-  const setPopupState = usePopup((state) => state.setPopupState);
+    const setPopupState = usePopup((state) => state.setPopupState);
 
-  const eventName = activeEvent?.tournamentDetails.name;
+    const eventName = activeEvent?.tournamentDetails.name;
 
-  const handleProviderClick = useCallback(
-    (provider: ProviderKey) => {
-      setActiveProvider(provider);
-      setTimeout(() => {
-        useEventStore.getState().requestEvent();
-      }, 10);
-    },
-    [setActiveProvider]
-  );
+    const handleProviderClick = useCallback(
+      (provider: ProviderKey) => {
+        setActiveProvider(provider);
+        setTimeout(() => {
+          useEventStore.getState().requestEvent();
+        }, 10);
+      },
+      [setActiveProvider]
+    );
 
-  return (
-    <header className="topBar">
-      <div className="brand">
-        <div className="brandText">
-          <span className="brandName">Chess Tournament Viewer</span>
-          <span className="eventName" title={eventName}>
-            {eventName ?? "Loading event…"}
-          </span>
+    return (
+      <header className="topBar">
+        <div className="brand">
+          <div className="brandText">
+            <span className="brandName">Chess Tournament Viewer</span>
+            <span className="eventName" title={eventName}>
+              {eventName ?? "Loading event…"}
+            </span>
+          </div>
+          <LiveBadge />
         </div>
-        <LiveBadge />
-      </div>
 
-      <div className="topBarControls">
-        <div className="eventPicker">
-          <EventList />
+        <div className="topBarControls">
+          <div className="eventPicker">
+            <EventList />
+          </div>
+          <div className="segmented providerTabs" role="tablist">
+            {(["tcec", "ccc"] as const).map((provider) => (
+              <button
+                key={provider}
+                role="tab"
+                aria-selected={activeProvider === provider}
+                className={activeProvider === provider ? "active" : ""}
+                disabled={activeProvider === provider}
+                onClick={() => handleProviderClick(provider)}
+                title={provider === "tcec" ? "TCEC Live" : "CCC Live"}
+              >
+                {provider.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          {showLayoutMenu && <LayoutMenu />}
+          <Button
+            className="iconButton"
+            onClick={() => setPopupState("settings")}
+            title="Settings"
+          >
+            <LuSettings />
+          </Button>
+          <a
+            className="githubLink"
+            href="https://github.com/Yoshie2000/ChessTournamentViewer"
+            target="_blank"
+            rel="noreferrer"
+            title="Contribute or report issues on GitHub"
+          >
+            <LuGithub />
+          </a>
         </div>
-        <div className="segmented providerTabs" role="tablist">
-          {(["tcec", "ccc"] as const).map((provider) => (
-            <button
-              key={provider}
-              role="tab"
-              aria-selected={activeProvider === provider}
-              className={activeProvider === provider ? "active" : ""}
-              disabled={activeProvider === provider}
-              onClick={() => handleProviderClick(provider)}
-              title={provider === "tcec" ? "TCEC Live" : "CCC Live"}
-            >
-              {provider.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <LayoutMenu />
-        <Button
-          className="iconButton"
-          onClick={() => setPopupState("settings")}
-          title="Settings"
-        >
-          <LuSettings />
-        </Button>
-        <a
-          className="githubLink"
-          href="https://github.com/Yoshie2000/ChessTournamentViewer"
-          target="_blank"
-          rel="noreferrer"
-          title="Contribute or report issues on GitHub"
-        >
-          <LuGithub />
-        </a>
-      </div>
-    </header>
-  );
-});
+      </header>
+    );
+  }
+);
 
 /** @deprecated use TopBar */
 export const EventListWindow = TopBar;

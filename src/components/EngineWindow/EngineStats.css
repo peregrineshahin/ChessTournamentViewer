@@ -1,28 +1,20 @@
-.engineStats .borderTop {
-  border-top: 1px solid #434343;
+.engineStats td {
+  padding: 5px var(--space-2);
 }
 
-.engineStats .borderTop .engineFieldKey {
-  padding-top: 0.5rem;
-}
-
-.engineStats .borderBottom {
-  border-bottom: 1px solid #434343;
-}
-
-.engineStats .borderBottom .engineFieldKey {
-  padding-bottom: 0.5rem;
+.engineStats tr + tr td {
+  border-top: 1px solid var(--c-line);
 }
 
 .engineStats .engineFieldKey {
-  color: #a1a1a1;
+  color: var(--c-text-2);
   font-size: var(--font-sm);
-  width: 30px;
   text-align: left;
+  white-space: nowrap;
 }
 
 .engineStats .engineFieldValue {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--font-sm);
 }
@@ -30,4 +22,5 @@
 .engineStats .engineEvaluation {
   font-weight: bold;
   font-size: var(--font-xl);
+  padding: var(--space-2);
 }

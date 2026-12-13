@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Schedule } from "./Schedule";
 import { useEventStore } from "@/context/EventContext";
 import { Select, Button } from "@douyinfe/semi-ui";
 import { LuDownload } from "react-icons/lu";
 import { toTitleCaseTCEC } from "@/utils";
 import { Spinner } from "../Loading";
+import type { PanelProps } from "../Workspace/layout";
 
-export const ScheduleWindow = () => {
+type ScheduleWindowProps = PanelProps & {
+  /** extra controls at the start of the toolbar (tablet Schedule/Chat tabs) */
+  toolbarStart?: ReactNode;
+};
+
+export const ScheduleWindow = ({ toolbarStart }: ScheduleWindowProps) => {
   const engines = useEventStore((state) => state.engines);
   const activeEvent = useEventStore((state) => state.activeEvent);
   const activeGame = useEventStore((state) => state.activeGame);
@@ -34,6 +40,7 @@ export const ScheduleWindow = () => {
   return (
     <div className="panel scheduleWindow">
       <div className="panelToolbar">
+        {toolbarStart}
         <Select
           onChange={(value) => setSelectedEngineId(value as string)}
           multiple={false}

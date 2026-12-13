@@ -138,3 +138,28 @@
     flex: 1;
   }
 }
+
+/* ------------------------------------------------------------------
+   inline: phones, the page scrolls; full-width square board
+------------------------------------------------------------------- */
+.gamePanel.inline .gameLayout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "top"
+    "board"
+    "bottom"
+    "moves";
+}
+
+.gamePanel.inline .boardWrapper {
+  aspect-ratio: 1;
+}
+
+.gamePanel.inline .gameLayout > .movesWindow {
+  border-top: 1px solid var(--c-line);
+}
+
+.gamePanel.inline .moveList {
+  flex: none;
+  height: 7.5rem;
+}
