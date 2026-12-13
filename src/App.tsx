@@ -32,6 +32,8 @@ Chart.register(
   Tooltip,
   Legend
 );
+Chart.defaults.font.family = '"Noto Sans", system-ui, sans-serif';
+Chart.defaults.color = "#a1a1a1";
 
 function App() {
   useTournamentConnection();
