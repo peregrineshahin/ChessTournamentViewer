@@ -4,7 +4,6 @@ import { EngineStats } from "./EngineStats";
 import "./EngineWindowMobile.css";
 import { KibitzerTableHeader } from "./KibitzerTableHeader";
 import type { EngineColor } from "../../LiveInfo";
-import { Button } from "@douyinfe/semi-ui";
 
 const TABS = ["Engines", "Engine PVs", "Kibitzers", "Kibitzer PVs"] as const;
 type Tab = (typeof TABS)[number];
@@ -27,66 +26,74 @@ export function EngineWindowMobile({
   return (
     <div className="engineWindowMobile">
       <div className="engineTabs">
-        {TABS.filter(
-          (tab) => !tab.includes("Kibitzer") || activeKibitzers.length > 0
-        ).map((tab) => (
-          <Button
-            key={tab}
-            className={activeTab === tab ? "active" : ""}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </Button>
-        ))}
+        <div className="segmented" role="tablist">
+          {TABS.filter(
+            (tab) => !tab.includes("Kibitzer") || activeKibitzers.length > 0
+          ).map((tab) => (
+            <button
+              key={tab}
+              role="tab"
+              aria-selected={activeTab === tab}
+              className={activeTab === tab ? "active" : ""}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <table>
-        <colgroup>
-          {firstColumn && <col style={{ width: "50px" }} />}
-          {headerEngines.map((color) => (
-            <col key={color} />
-          ))}
-        </colgroup>
-
-        <thead>
-          <tr>
-            {firstColumn && <th className="engineFieldKey"></th>}
+      <div className="tableScroll">
+        <table>
+          <colgroup>
+            {firstColumn && <col style={{ width: "84px" }} />}
             {headerEngines.map((color) => (
-              <th key={color}>
-                <KibitzerTableHeader color={color} />
-              </th>
+              <col key={color} />
             ))}
-          </tr>
-        </thead>
+          </colgroup>
 
-        {activeTab === "Engines" && <EngineStats colors={PLAYING_ENGINES} />}
-
-        {activeTab === "Engine PVs" && (
-          <tbody>
+          <thead>
             <tr>
-              {PLAYING_ENGINES.map((color) => (
-                <td key={color}>
-                  <EnginePV color={color} />
-                </td>
+              {firstColumn && <th className="engineFieldKey"></th>}
+              {headerEngines.map((color) => (
+                <th key={color}>
+                  <KibitzerTableHeader color={color} />
+                </th>
               ))}
             </tr>
-          </tbody>
-        )}
+          </thead>
 
-        {activeTab === "Kibitzers" && <EngineStats colors={activeKibitzers} />}
+          {activeTab === "Engines" && <EngineStats colors={PLAYING_ENGINES} />}
 
-        {activeTab === "Kibitzer PVs" && (
-          <tbody>
-            <tr>
-              {activeKibitzers.map((color) => (
-                <td key={color}>
-                  <EnginePV color={color} />
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        )}
-      </table>
+          {activeTab === "Engine PVs" && (
+            <tbody>
+              <tr>
+                {PLAYING_ENGINES.map((color) => (
+                  <td key={color}>
+                    <EnginePV color={color} />
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          )}
+
+          {activeTab === "Kibitzers" && (
+            <EngineStats colors={activeKibitzers} />
+          )}
+
+          {activeTab === "Kibitzer PVs" && (
+            <tbody>
+              <tr>
+                {activeKibitzers.map((color) => (
+                  <td key={color}>
+                    <EnginePV color={color} />
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          )}
+        </table>
+      </div>
     </div>
   );
 }

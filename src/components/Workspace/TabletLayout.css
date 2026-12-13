@@ -1,0 +1,90 @@
+/* Tablets: a scrolling page (like the original tablet design) */
+.app.tablet {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.tabletLayout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.tabletCard {
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border);
+  background: var(--c-panel);
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* row 1: board + moves | engine comparison table, same height */
+.tabletTop {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
+  gap: var(--space-2);
+}
+
+/* the game box takes the board's proportions (board + moves beside it,
+   with the player bars), so the board fills it at any tablet width */
+.tabletGame {
+  aspect-ratio: 11 / 10;
+  border: none;
+  background: transparent;
+}
+
+.tabletEngines {
+  overflow-y: auto;
+}
+
+.tabletGraph {
+  height: 20rem;
+}
+
+.tabletSchedule {
+  display: flex;
+  flex-direction: column;
+  height: min(70svh, 40rem);
+}
+
+.tabletCardBody {
+  flex: 1;
+  min-height: 0;
+}
+
+.tabletCardBody[hidden] {
+  display: none;
+}
+
+.tabletStandings .panel {
+  height: auto;
+}
+
+/* the dashboard's tab names a panel; here the card needs a heading */
+.tabletCardTitle {
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.tabletStandings .panelToolbar {
+  min-height: 0;
+  padding-top: 0;
+}
+
+/* a narrow engine column wraps its tabs instead of cutting them off */
+.tabletEngines .engineTabs .segmented {
+  flex-wrap: wrap;
+  height: auto;
+}
+
+.tabletEngines .engineTabs .segmented button {
+  height: var(--control-h);
+  flex: 1 0 auto;
+}
+
+.tabletSchedule .tabletCardBody > .chatPanel {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}

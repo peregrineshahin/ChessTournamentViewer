@@ -11,6 +11,11 @@ import { LiveMoveList } from "./LiveMoveList";
 import "./GamePanel.css";
 
 type GamePanelProps = {
+  /**
+   * `fit` (default) fills its panel: the board is the largest square that
+   * fits. `inline` flows with the page (phones): full-width board.
+   */
+  variant?: "fit" | "inline";
   /** set when the panel lives in the dockable workspace */
   panelApi?: DockviewPanelApi;
   containerApi?: DockviewApi;
@@ -81,26 +86,30 @@ function useBoardColumnMinWidth(
 }
 
 /** Player bars, board and move list. All sizing is done in GamePanel.css. */
-export const GamePanel = memo(({ panelApi, containerApi }: GamePanelProps) => {
-  const { Board } = useLiveBoard({ animated: true, id: "main-board" });
-  const probeRef = useRef<HTMLDivElement>(null);
-  useBoardColumnMinWidth(probeRef, panelApi, containerApi);
+export const GamePanel = memo(
+  ({ variant = "fit", panelApi, containerApi }: GamePanelProps) => {
+    const { Board } = useLiveBoard({ animated: true, id: "main-board" });
+    const probeRef = useRef<HTMLDivElement>(null);
+    useBoardColumnMinWidth(probeRef, panelApi, containerApi);
 
-  return (
-    <div className="panel gamePanel fit">
-      <div ref={probeRef} className="boardColumnProbe" aria-hidden />
-      <div className="gameLayout">
-        <EngineMinimal color="black" className="playerBar top" />
-        <div className="boardWrapper">
-          {Board}
-          <GameResultOverlay />
+    return (
+      <div className={`panel gamePanel ${variant}`}>
+        {variant === "fit" && (
+          <div ref={probeRef} className="boardColumnProbe" aria-hidden />
+        )}
+        <div className="gameLayout">
+          <EngineMinimal color="black" className="playerBar top" />
+          <div className="boardWrapper">
+            {Board}
+            <GameResultOverlay />
+          </div>
+          <EngineMinimal color="white" className="playerBar bottom" />
+          <LiveMoveList />
         </div>
-        <EngineMinimal color="white" className="playerBar bottom" />
-        <LiveMoveList />
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 /** @deprecated kept for older imports; the board is now the "game" panel */
 export const BoardWindow = GamePanel;

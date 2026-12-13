@@ -1,32 +1,38 @@
 .engineWindowMobile {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  border-radius: 8px;
-  background: #343434;
-  border: 1px solid #1a1a1a;
-  overflow: hidden;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding: 0 var(--padding);
-  padding-top: calc(0.5 * var(--padding));
-
-  --kibitzer-board-size: min(
-    160px,
-    calc(
-      (var(--engine-card-width) - var(--gap) * var(--num-kibitzer-cards)) /
-        var(--num-kibitzer-cards)
-    )
-  );
-  --kibitzer-movelist-height: calc(
-    var(--engine-kibitzer-height) - var(--kibitzer-board-size) - 45px - 45px
-  );
-
-  container-type: size;
-  overflow-x: auto;
+  background: var(--c-panel);
 }
 
 .engineWindowMobile .engineTabs {
-  padding: 0.25rem 0;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.engineWindowMobile .engineTabs .segmented {
+  width: 100%;
+}
+
+.engineWindowMobile .engineTabs .segmented button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  .engineWindowMobile .engineTabs .segmented button {
+    font-size: var(--font-xs);
+  }
+}
+
+.engineWindowMobile .tableScroll {
+  overflow-x: auto;
 }
 
 .engineWindowMobile table {
@@ -34,101 +40,19 @@
   width: 100%;
   table-layout: fixed;
   text-align: center;
-  min-width: 350px;
-  max-height: 300px;
+  min-width: 300px;
 }
 
-.engineWindowMobile .engineHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: calc(0.5 * var(--gap));
-}
-
-.engineWindowMobile .engineHeader .engineName {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  overflow: hidden;
+.engineWindowMobile th {
+  padding: var(--space-2) var(--space-1) 0;
+  font-weight: 600;
 }
 
 .engineWindowMobile td:has(.enginePV) {
   vertical-align: top;
+  padding: var(--space-2) var(--space-1);
 }
 
-.engineWindowMobile .movesWindow {
-  height: var(--kibitzer-movelist-height);
-}
-
-@container (height < 300px) {
-  .engineWindowMobile .enginePV {
-    --kibitzer-board-size: 100px;
-    --kibitzer-movelist-height: calc(
-      var(--engine-kibitzer-height) - var(--kibitzer-board-size) - 45px - 45px
-    );
-  }
-
-  .engineWindowMobile .engineLogo {
-    display: none;
-  }
-}
-
-@container (height < 250px) {
-  .engineWindowMobile .enginePV {
-    --kibitzer-movelist-height: calc(var(--graph-height) - 45px - 45px);
-  }
-  .engineWindowMobile .enginePV .board {
-    display: none;
-  }
-}
-
-@media (max-width: 1400px) {
-  .engineWindowMobile {
-    border: none;
-    width: 100%;
-
-    --kibitzer-board-size: min(
-      180px,
-      calc(
-        (
-            (100vw - var(--board-wrapper-width) - 3 * var(--gap)) - 2 *
-              var(--gap) * var(--num-kibitzer-cards)
-          ) /
-          var(--num-kibitzer-cards)
-      )
-    );
-    --kibitzer-movelist-height: calc(
-      var(--board-size) - var(--kibitzer-board-size) - 135px
-    );
-  }
-
-  .engineWindowMobile .moveList .move.right {
-    margin: 0 !important;
-  }
-
-  .engineWindowMobile .movesWindow {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-}
-
-@media (max-width: 775px) {
-  .engineWindowMobile:has(.board) {
-    --kibitzer-board-size: 110px;
-    --kibitzer-movelist-height: 150px;
-  }
-
-  .engineWindowMobile .movesWindow {
-    padding-top: 0 !important;
-    border-radius: 0;
-  }
-
-  .engineWindowMobile:has(.board) table {
-    margin-top: var(--padding);
-  }
-
-  .engineWindowMobile:has(.board) .engineLogo {
-    display: none;
-  }
+.engineWindowMobile .enginePV .movesWindow {
+  max-height: 160px;
 }

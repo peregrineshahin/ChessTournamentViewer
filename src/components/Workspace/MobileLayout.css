@@ -1,0 +1,116 @@
+.app.phone {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.mobileLayout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* board + bars + a short move strip; the board is full width (inline) */
+.mobileGame {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+}
+
+.mobileTabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+}
+
+.mobileTabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* all sections fit on one row, no sideways scrolling */
+.mobileTabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 34px;
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.mobileTabs button.active {
+  background: var(--c-panel-4);
+  color: var(--c-text);
+}
+
+.mobileSection {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+  background: var(--c-panel);
+}
+
+.mobileSection[hidden] {
+  display: none;
+}
+
+.mobileSection-graph {
+  height: 320px;
+}
+
+.mobileSection-schedule {
+  height: 70vh;
+}
+
+.mobileSection-chat {
+  height: 75vh;
+}
+
+.mobileSection-standings .panel {
+  height: auto;
+}
+
+@media (max-width: 400px) {
+  .mobileTabs button {
+    font-size: var(--font-xs);
+  }
+}
+
+/* one row of controls under the moves: navigation, then tools */
+.mobileGame .moveButtonsWrapper {
+  flex-direction: row;
+  gap: var(--space-2);
+  padding: 6px var(--space-2);
+}
+
+.mobileGame .moveButtons {
+  flex: 1.15;
+}
+
+.mobileGame .moveButtons.moveButtonsSmall {
+  flex: 1;
+}
+
+.mobileGame .moveButtons .semi-button {
+  height: 34px !important;
+}
+
+.mobileGame .movesWindow .gameInformation {
+  height: 34px;
+}
