@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef } from "react";
 import { EngineLogo } from "../EngineWindow/EngineLogo";
 import "./Schedule.css";
-import { MdOutlineClose } from "react-icons/md";
 import { useEventStore } from "../../context/EventContext";
 import { useLiveInfo } from "../../context/LiveInfoContext";
 import { getTimeControl } from "../../LiveInfo";
@@ -198,7 +197,7 @@ const Schedule = memo(({ selectedEngineId }: ScheduleProps) => {
               }
             >
               <span className="round">#{i + 1}</span>
-              <EngineLogo engine={gameWhite} size={28} />
+              <EngineLogo engine={gameWhite} size={24} />
               <span
                 className={"engineName " + whiteClass}
                 title={gameWhite?.name}
@@ -212,7 +211,7 @@ const Schedule = memo(({ selectedEngineId }: ScheduleProps) => {
               >
                 {gameBlack?.name}
               </span>
-              <EngineLogo engine={gameBlack} size={28} />
+              <EngineLogo engine={gameBlack} size={24} />
             </div>
           );
         })}
@@ -220,11 +219,11 @@ const Schedule = memo(({ selectedEngineId }: ScheduleProps) => {
       {String(selectedGame.gameDetails.gameNr) !==
         event.tournamentDetails.schedule.present?.gameNr && (
         <Button
-          className="closeButton"
+          className="backToLive"
           onClick={() => requestEvent()}
-          title="Return to live game"
+          title="Return to the live game"
         >
-          <MdOutlineClose />
+          <span className="liveDot" /> Back to live
         </Button>
       )}
     </>
