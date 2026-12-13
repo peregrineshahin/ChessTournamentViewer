@@ -1,0 +1,207 @@
+/* Dockview themed with the CTV palette (structure from the spaced theme) */
+body .dockview-theme-abyss-spaced {
+  --dv-group-view-background-color: var(--c-bg);
+  --dv-tabs-and-actions-container-background-color: var(--c-panel);
+  --dv-tabs-and-actions-container-height: 38px;
+  --dv-tabs-and-actions-container-font-size: var(--font-sm);
+  --dv-tab-font-size: var(--font-sm);
+  --dv-tab-margin-block: 5px;
+  --dv-tab-margin-inline: 2px;
+  --dv-tab-border-radius: var(--r-sm);
+  --dv-tab-close-icon-size: 10px;
+  --dv-border-radius: var(--r-md);
+  --dv-spacing-padding: 8px;
+
+  --dv-activegroup-visiblepanel-tab-background-color: var(--c-panel-4);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--c-panel-4);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-activegroup-visiblepanel-tab-color: var(--c-text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--c-text-2);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--c-text);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--c-text-2);
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--c-line);
+
+  --dv-active-sash-color: var(--c-accent);
+  --dv-sash-color: transparent;
+  --dv-drag-over-background-color: var(--c-accent-soft);
+  --dv-drag-over-border-color: var(--c-accent);
+  --dv-icon-hover-background-color: var(--c-panel-3);
+  --dv-floating-group-border: 1px solid var(--c-line-strong);
+  --dv-floating-box-shadow: var(--shadow-pop);
+
+  background: var(--c-bg);
+  padding: 0 8px 8px;
+  font-family: var(--font-ui);
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* group = one rounded card with a slim tab strip */
+.workspace .dv-groupview {
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+}
+
+.workspace .dv-groupview .dv-content-container {
+  background: var(--c-panel);
+}
+
+.workspace .dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--c-border);
+}
+
+.workspace .dv-tab {
+  font-weight: 500;
+  padding: 0 10px;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.workspace .dv-tab:hover {
+  color: var(--c-text) !important;
+}
+
+.workspace .dv-tab .dv-default-tab-action {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.workspace .dv-tab:hover .dv-default-tab-action,
+.workspace .dv-tab.dv-active-tab .dv-default-tab-action {
+  opacity: 0.7;
+}
+
+/* drag handles: invisible until hovered, then an accent line */
+.workspace .dv-sash {
+  transition: background-color 0.1s ease 0.15s;
+}
+
+.workspace .dv-sash:hover,
+.workspace .dv-sash.dv-active {
+  background: var(--c-accent) !important;
+  border-radius: 2px;
+}
+
+.groupActions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-right: 4px;
+}
+
+.groupAction {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-text-3);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.groupAction svg {
+  color: inherit;
+}
+
+.dv-groupview:hover .groupAction,
+.groupAction:focus-visible {
+  opacity: 1;
+}
+
+.groupAction:hover {
+  background: var(--c-panel-3);
+  color: var(--c-text);
+}
+
+.workspaceEmpty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--c-text-2);
+}
+
+.workspaceEmpty svg {
+  color: var(--c-text-3);
+}
+
+/* ------------------------------------------------------------------
+   Shared panel anatomy
+------------------------------------------------------------------- */
+.panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--c-panel);
+  position: relative;
+}
+
+.panelToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--c-line);
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+.panelToolbar .spacer {
+  flex: 1;
+}
+
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.panelEmpty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--c-text-2);
+  font-size: var(--font-sm);
+}
+
+.panelEmpty svg {
+  color: var(--c-text-3);
+  font-size: 28px;
+}
+
+/* the board group: no frame, no tab strip (see pinBoardGroup) */
+.workspace .boardGroup,
+.workspace .boardGroup.dv-groupview,
+.workspace .boardGroup .dv-groupview {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.workspace .boardGroup .dv-content-container {
+  background: transparent !important;
+}

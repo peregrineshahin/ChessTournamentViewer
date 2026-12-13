@@ -1,118 +1,71 @@
-.engineTabs {
-  background: #343434;
+/* Engines and kibitzers: a grid of cards that fills its panel. Wide
+   panels put cards side by side, narrow ones stack them; the cards share
+   the height, and each card adapts its inside (see EngineCard.css). */
+.panel.cardGrid {
+  padding: var(--space-2);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  /* rows share the height; below 6rem (name + two lines of PV) the panel
+     scrolls instead */
+  grid-auto-rows: minmax(6rem, 1fr);
+  gap: var(--space-2);
+}
+
+/* ---------------- no kibitzers ---------------- */
+.panel.kibitzersPanel.empty {
   display: flex;
   justify-content: center;
-  border-bottom: 1px solid #333;
-  gap: 0.5rem;
+  padding: var(--space-2);
 }
 
-.engineWindow {
-  max-width: 100%;
-  overflow: auto;
+.kibitzerEmpty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--r-md);
+  border: 1px dashed var(--c-line-strong);
+  color: var(--c-text-2);
 }
 
-.kibitzerWindow {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  border-radius: 8px;
-  background: #343434;
-  border: 1px solid #1a1a1a;
-  overflow: hidden;
-  height: 100%;
-  min-height: calc(var(--engine-kibitzer-height));
-  max-height: calc(var(--engine-kibitzer-height));
-  width: 100%;
-  padding: 0 var(--padding);
-  padding-top: calc(0.5 * var(--gap));
-  padding-bottom: calc(0.25 * var(--gap));
-
-  --kibitzer-board-size: min(
-    160px,
-    calc(
-      (var(--engine-card-width) - var(--gap) * var(--num-kibitzer-cards)) /
-        var(--num-kibitzer-cards)
-    )
-  );
-  --kibitzer-movelist-height: calc(
-    var(--engine-kibitzer-height) - var(--kibitzer-board-size) - 45px - 45px
-  );
-
-  container-type: size;
-  overflow-x: auto;
+.kibitzerEmptyIcon {
+  font-size: 22px;
+  flex: none;
+  color: var(--c-text-2);
 }
 
-.kibitzerWindow table {
-  border-collapse: collapse;
-  width: 100%;
-  table-layout: fixed;
-  text-align: center;
-  min-width: 325px;
+.kibitzerEmptyText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+  font-size: var(--font-sm);
 }
 
-.kibitzerWindow .engineHeader {
+.kibitzerEmptyText strong {
+  color: var(--c-text);
+}
+
+.kibitzerEmptyText span {
+  color: var(--c-text-2);
+}
+
+/* ---------------- mobile comparison table (EngineWindowMobile) ------ */
+.engineHeader {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-bottom: calc(0.5 * var(--gap));
+  gap: 2px;
+  margin-bottom: var(--space-2);
+  min-width: 0;
 }
 
-.kibitzerWindow .engineHeader .engineName {
+.engineHeader .engineName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
-}
-
-.kibitzerWindow td:has(.enginePV) {
-  vertical-align: top;
-}
-
-.kibitzerWindow:has(.enginePV) .engineLogo {
-  display: none;
-}
-
-.kibitzerWindow .movesWindow {
-  height: var(--kibitzer-movelist-height);
-}
-
-@container (height < 300px) {
-  .kibitzerWindow .enginePV {
-    --kibitzer-board-size: 100px;
-    --kibitzer-movelist-height: calc(
-      var(--engine-kibitzer-height) - var(--kibitzer-board-size) - 45px - 45px
-    );
-
-    .movesWindow {
-      --kibitzer-board-size: 150px;
-    }
-  }
-
-  .kibitzerWindow .engineLogo {
-    display: none;
-  }
-}
-
-@media (max-height: 975px) {
-  :root {
-    --engine-kibitzer-height: 16rem;
-  }
-}
-
-@media (max-width: 1150px) {
-  .engineWindow {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: 1fr;
-    gap: 1rem;
-    height: auto;
-  }
-}
-
-@media (max-width: 775px) {
-  .engineWindow {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: 1fr;
-    gap: 0.5rem;
-    height: auto;
-  }
 }

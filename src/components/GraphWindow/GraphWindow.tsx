@@ -8,15 +8,13 @@ export const GraphWindow = memo(() => {
   const activeGame = useEventStore((state) => state.activeGame);
 
   return (
-    <div className="graphWindow">
+    <div className="panel graphWindow">
       {activeEvent && activeGame ? (
         <GameGraph />
       ) : (
-        <>
-          <div className="sectionSpinner">
-            <Spinner />
-          </div>
-        </>
+        <div className="sectionSpinner">
+          <Spinner />
+        </div>
       )}
     </div>
   );

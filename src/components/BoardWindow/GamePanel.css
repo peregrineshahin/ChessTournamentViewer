@@ -1,0 +1,140 @@
+/* Player bars, board and move list. No JavaScript sizing: the panel is a
+   size container, the board is the largest square that fits, and the
+   move list takes whatever space is left. */
+
+.panel.gamePanel {
+  /* the column reserves a comfortable list next to a full-height board;
+     only when even that is impossible may the list go down to the min */
+  --moves-preferred: 10rem;
+  --moves-min: 7.5rem;
+  overflow: hidden;
+  padding: 0;
+  background: transparent; /* no frame: the bars, board and list are the card */
+}
+
+.gameLayout {
+  display: grid;
+  grid-template-areas:
+    "top moves"
+    "board moves"
+    "bottom moves";
+}
+
+.gameLayout > .playerBar.top {
+  grid-area: top;
+}
+
+.gameLayout > .playerBar.bottom {
+  grid-area: bottom;
+}
+
+.gameLayout > .boardWrapper {
+  grid-area: board;
+}
+
+.gameLayout > .movesWindow {
+  grid-area: moves;
+}
+
+/* ------------------------------------------------------------------
+   fit: fill the dashboard panel
+
+   The panel is padded top and bottom by one player bar each, so its
+   content box is exactly the height the board may take. That makes
+   100cqh the board's height limit, and `aspect-ratio < 1` true exactly
+   when the panel is narrower than that limit, which is the point where
+   the list should move under the board. The layout reclaims the
+   padding with a negative margin.
+------------------------------------------------------------------- */
+.gamePanel.fit {
+  container: game / size;
+  padding-block: var(--playerbar-h);
+}
+
+/* Invisible probe: as wide as the board column needs to be for the board
+   to use the full height (board + minimum move list). Its width becomes
+   the board group's minimum width (see BoardWindow.tsx). */
+.gamePanel.fit .boardColumnProbe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  width: calc(100cqh + var(--moves-preferred));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gamePanel.fit .gameLayout {
+  flex: none;
+  height: calc(100% + 2 * var(--playerbar-h));
+  margin-block: calc(-1 * var(--playerbar-h));
+}
+
+/* list beside the board: the board takes the full height unless that
+   would leave the list too narrow; the list takes all remaining width
+   and the full height, adding move columns as it widens (MoveList.css) */
+@container game (aspect-ratio >= 1) {
+  .gamePanel.fit .gameLayout {
+    --board-size: min(100cqh, 100cqw - var(--moves-min));
+    grid-template-columns: var(--board-size) minmax(var(--moves-min), 1fr);
+    grid-template-rows:
+      1fr var(--playerbar-h) var(--board-size) var(--playerbar-h)
+      1fr;
+    grid-template-areas:
+      ". moves"
+      "top moves"
+      "board moves"
+      "bottom moves"
+      ". moves";
+  }
+
+  .gamePanel.fit .playerBar.top {
+    border-top-left-radius: var(--r-md);
+  }
+
+  .gamePanel.fit .playerBar.bottom {
+    border-bottom-left-radius: var(--r-md);
+  }
+
+  .gamePanel.fit .gameLayout > .movesWindow {
+    border-left: 1px solid var(--c-line);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+  }
+}
+
+/* list under the board: the board takes the full width unless that would
+   leave the list too short; the list spans the full width below */
+@container game (aspect-ratio < 1) {
+  .gamePanel.fit .gameLayout {
+    /* under the board the list also holds its info row and buttons */
+    --moves-min: 9rem;
+    --board-size: min(100cqw, 100cqh - var(--moves-min));
+    grid-template-columns: 1fr var(--board-size) 1fr;
+    grid-template-rows:
+      var(--playerbar-h) var(--board-size) var(--playerbar-h)
+      minmax(var(--moves-min), 1fr);
+    grid-template-areas:
+      ". top ."
+      ". board ."
+      ". bottom ."
+      "moves moves moves";
+  }
+
+  .gamePanel.fit .playerBar.top {
+    border-radius: var(--r-md) var(--r-md) 0 0;
+  }
+
+  .gamePanel.fit .gameLayout > .movesWindow {
+    border-top: 1px solid var(--c-line);
+    border-radius: 0 0 var(--r-md) var(--r-md);
+  }
+
+  /* full width: navigation and tools fit on one row */
+  .gamePanel.fit .moveButtonsWrapper {
+    flex-direction: row;
+  }
+
+  .gamePanel.fit .moveButtons {
+    flex: 1;
+  }
+}
