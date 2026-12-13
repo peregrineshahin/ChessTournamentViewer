@@ -1,138 +1,196 @@
-.scheduleWindow .scheduleWindowTabs {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  gap: 0.5rem;
-}
-
-.scheduleWindow .tab {
-  overflow: auto;
-  border: 1px solid #232323;
-}
-
-.scheduleWindow .tab:has(iframe) {
+.scheduleWindow .panelBody {
+  container-type: inline-size;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .schedule {
-  max-height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
+  padding: var(--space-1) 0 56px;
 }
 
 .schedule .game {
   display: grid;
   align-items: center;
-  grid-template-columns: 50px auto 1fr 7rem 1fr auto;
-  height: 40px;
-  border-bottom: 1px solid #232323;
+  grid-template-columns: 3rem auto minmax(0, 1fr) 4.5rem minmax(0, 1fr) auto;
+  column-gap: 0.25rem;
+  height: 2.5rem;
+  padding: 0 var(--space-2) 0 0;
+  margin: 0 var(--space-1);
+  border-radius: var(--r-sm);
   font-size: var(--font-sm);
+  position: relative;
+}
+
+.schedule .game .engineLogo {
+  margin: 0 !important;
 }
 
 .schedule .game * {
-  color: #a1a1a1;
-}
-
-.schedule .game:last-child {
-  border-bottom: none !important;
+  color: var(--c-text-2);
 }
 
 .schedule .game:nth-child(2n + 1) {
-  background: #2a2a2a;
-}
-
-.schedule .game:nth-child(2n + 2) {
-  background: #343434;
+  background: var(--c-inset);
 }
 
 .schedule.gamePairs .game:nth-child(4n + 1),
 .schedule.gamePairs .game:nth-child(4n + 2) {
-  background: #2a2a2a;
+  background: var(--c-inset);
 }
 
 .schedule.gamePairs .game:nth-child(4n + 3),
 .schedule.gamePairs .game:nth-child(4n + 4) {
-  background: #343434;
+  background: transparent;
 }
 
 .schedule .game:not(.future) {
   cursor: pointer;
 }
+
 .schedule .game:not(.future):hover {
-  background: #434343;
+  background: var(--c-panel-3);
+}
+
+.schedule .game.future {
+  opacity: 0.65;
 }
 
 .schedule .game.active {
-  background: #4d4d4d !important;
+  background: var(--c-panel-4) !important;
 }
 
-.schedule .game.live {
-  outline: 1px solid #5a7080;
-  outline-offset: -1px;
+.schedule .game.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--c-text);
+}
+
+.schedule .game.live .vs {
+  color: var(--c-live-dot);
+  font-weight: 600;
+}
+
+.schedule .game.live .round::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--c-live-dot);
+  vertical-align: middle;
+  animation: livePulse 1.6s ease-in-out infinite;
 }
 
 .schedule .game .engineName {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+  padding: 0 0.25rem;
 }
 
-.schedule .game.lastOfRound {
-  border-bottom: 1px solid #e53935;
+.schedule .game.lastOfRound::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: -1px;
+  height: 1px;
+  background: var(--c-line-strong);
 }
 
 .schedule .game .round {
-  text-align: center;
+  text-align: right;
+  padding-right: 0.5rem;
+  font-size: var(--font-xs);
+  color: var(--c-text-3);
 }
 
 .schedule .game .vs {
   text-align: center;
+  font-size: var(--font-xs);
+  white-space: nowrap;
 }
 
 .schedule .game .engineName.winner {
-  color: #43a047;
+  color: var(--c-win);
 }
 
 .schedule .game .engineName.loser {
-  color: #e53935;
+  color: var(--c-loss);
 }
 
 .schedule .game .engineName:last-of-type {
   text-align: right;
 }
 
-.scheduleWindow .closeButton {
-  position: absolute;
-  top: calc(0.75 * var(--gap));
-  right: calc(0.75 * var(--gap));
+.backToLive {
+  position: absolute !important;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  border-radius: 999px !important;
+  box-shadow: var(--shadow-pop);
+  background: var(--c-panel-4) !important;
+  z-index: 2;
 }
 
-@media (max-width: 1920px) {
-  .schedule .game {
-    grid-template-columns: 45px auto 1fr 6rem 1fr auto;
-  }
+.backToLive:hover {
+  background: #5a5a5a !important;
+}
 
-  .schedule .game .engineName {
-    font-size: var(--font-sm);
-  }
+.liveDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-live-dot);
+  animation: livePulse 1.6s ease-in-out infinite;
+}
 
-  .schedule .game .round,
-  .schedule .game .vs {
-    font-size: 0.8rem;
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
   }
 }
 
-@media (max-width: 775px) {
+@media (prefers-reduced-motion: reduce) {
+  .liveDot,
+  .schedule .game.live .round::after {
+    animation: none;
+  }
+}
+
+.chatPanel iframe {
+  border: none;
+  display: block;
+}
+
+/* narrow panel: drop the logos so the engine names stay readable */
+@container (max-width: 440px) {
   .schedule .game {
-    grid-template-columns: 35px auto 1fr 5rem 1fr auto;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 3.75rem minmax(0, 1fr);
+    padding-right: var(--space-1);
   }
 
-  .schedule .game .engineName {
-    font-size: 0.8rem;
+  .schedule .game .engineLogo {
+    display: none;
   }
 
-  .schedule .game .round,
-  .schedule .game .vs {
-    font-size: 0.7rem;
+  .schedule .game .round {
+    padding-right: 0.25rem;
   }
 }
