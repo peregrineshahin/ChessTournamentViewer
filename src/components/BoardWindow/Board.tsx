@@ -11,6 +11,11 @@ import { useSettings } from "@/context/KibitzerSettings";
 
 const BOARD_THROTTLE_MS = 50;
 
+// After the position changes, arrows wait until the viewer stays on it (a
+// little longer than chessground's 200ms piece animation): stepping through
+// moves shows no arrows instead of flashing the arrows of each move passed.
+const ARROW_DELAY_MS = 250;
+
 const UCI_MOVE = /^[a-h][1-8][a-h][1-8]/;
 const bareSan = (san: string) => san.replace(/[+#?!]+$/, "");
 
@@ -64,6 +69,12 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
   const boardElementRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<Api>(null);
   const lastBoardUpdateRef = useRef(new Date().getTime());
+
+  const shownFenRef = useRef<string>(null);
+  const arrowTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const pendingArrowsRef = useRef<DrawShape[]>([]);
+
+  useEffect(() => () => clearTimeout(arrowTimerRef.current ?? undefined), []);
 
   useEffect(() => {
     if (boardRef.current || !boardElementRef.current) return;
@@ -151,7 +162,6 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
             },
             enabled: false,
             eraseOnMovablePieceClick: false,
-            shapes: arrows,
           },
           fen,
           ...(lastMove
@@ -159,8 +169,30 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
             : { lastMove: [] }),
         };
 
+        const moved = fen !== shownFenRef.current;
+        shownFenRef.current = fen;
+
+        // A new position clears the arrows and draws them once the viewer
+        // stays; engine updates while waiting only refresh what will be drawn.
+        const waiting = moved || arrowTimerRef.current !== null;
+        if (waiting) pendingArrowsRef.current = arrows;
+        if (moved) {
+          clearTimeout(arrowTimerRef.current ?? undefined);
+          arrowTimerRef.current = setTimeout(() => {
+            arrowTimerRef.current = null;
+            requestAnimationFrame(() =>
+              boardRef.current?.setAutoShapes(pendingArrowsRef.current)
+            );
+          }, ARROW_DELAY_MS);
+        }
+
         requestAnimationFrame(() => {
           boardRef.current?.set(config);
+          // Arrows are set apart from the position: chessground leaves shapes
+          // passed to set() undrawn until the piece animation ends, so the
+          // arrows of an earlier move stayed up while stepping through moves.
+          if (moved) boardRef.current?.setAutoShapes([]);
+          else if (!waiting) boardRef.current?.setAutoShapes(arrows);
         });
         lastBoardUpdateRef.current = new Date().getTime();
       },
