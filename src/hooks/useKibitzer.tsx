@@ -95,15 +95,14 @@ export const useKibitzer = ({
   useEffect(() => {
     if (!activeGame?.gameDetails.live || !enableKibitzer) return;
 
-    activeKibitzer?.analyze({
-      fen: useLiveInfo.getState().currentFen,
-      gameIndex: game.length(),
-    });
+    // Follow the live position, not the move the viewer has selected:
+    // results for any other position are dropped in onMessage above.
+    activeKibitzer?.analyze({ fen: game.fen(), gameIndex: game.length() });
 
     const unsubscribe = useLiveInfo.subscribe(
-      (state) => state.currentFen,
-      (currentFen) => {
-        activeKibitzer?.analyze({ fen: currentFen, gameIndex: game.length() });
+      (state) => state.game.fen(),
+      (fen) => {
+        activeKibitzer?.analyze({ fen, gameIndex: game.length() });
       }
     );
 

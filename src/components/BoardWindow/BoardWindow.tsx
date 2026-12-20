@@ -162,8 +162,7 @@ export const BoardWindow = memo(() => {
           eventState.setGame(msg);
           eventState.setChess960(isChess960);
 
-          liveInfoState.setCurrentFen(game.fen());
-          liveInfoState.setMoves(game.history());
+          liveInfoState.syncWithGame();
 
           break;
         }
@@ -190,8 +189,8 @@ export const BoardWindow = memo(() => {
           const promo = msg.move?.[4];
 
           game.move({ from, to, promotion: promo });
-          liveInfoState.setCurrentFen(game.fen());
-          liveInfoState.setMoves(game.history());
+          // a viewer looking at an earlier move stays on it
+          liveInfoState.syncWithGame();
           updateBoard(true);
 
           break;

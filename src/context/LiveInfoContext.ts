@@ -28,7 +28,12 @@ type LiveInfoData = {
   ) => void;
 
   moves: string[];
-  setMoves: (moves: string[]) => void;
+
+  /**
+   * Call after `game` changes (a move arrived or a game was loaded). Keeps
+   * the selected move selected and refreshes what is derived from it.
+   */
+  syncWithGame: () => void;
 
   setClocks: (
     callback: (color: "white" | "black", timeLeft: number) => number
@@ -40,8 +45,8 @@ type LiveInfoData = {
   engineAgreePly: (number | undefined)[];
   kibitzerAgreePly: (number | undefined)[];
 
+  /** The position of the selected move: always `game.fenAt(currentMoveNumber)` */
   currentFen: string;
-  setCurrentFen: (fen: string) => void;
 
   game: Chess960;
 };
@@ -109,9 +114,6 @@ export const useLiveInfo = create<LiveInfoData>()(
       currentFen: new Chess().fen(),
       game: new Chess960(),
 
-      setCurrentFen(fen) {
-        set({ currentFen: fen });
-      },
       setCurrentMoveNumber(callback) {
         set((state) => {
           state.currentMoveNumber = callback(state.currentMoveNumber);
@@ -128,9 +130,16 @@ export const useLiveInfo = create<LiveInfoData>()(
       },
 
       moves: [],
-      setMoves(moves) {
+      syncWithGame() {
         set((state) => {
-          state.moves = moves;
+          state.moves = state.game.history();
+          state.currentFen = state.game.fenAt(state.currentMoveNumber);
+
+          state.liveInfos = getLiveInfosForMove(
+            state.liveEngineData,
+            state.currentMoveNumber,
+            state.game.turnAt(state.currentMoveNumber)
+          );
         });
       },
 
