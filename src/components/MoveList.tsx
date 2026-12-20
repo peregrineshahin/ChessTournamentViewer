@@ -218,10 +218,12 @@ const MoveList = memo(
 
       copyToClipboard(game.pgn());
     }
+    // the live game keeps every position, so no replay on each step
     const chessdbURL = controllers
       ? "https://www.chessdb.cn/queryc_en/?" +
-        getGameAtMoveNumber(startFen, moves, currentMoveNumber)
-          .fen()
+        useLiveInfo
+          .getState()
+          .game.fenAt(currentMoveNumber)
           .replaceAll(" ", "_")
       : "";
 

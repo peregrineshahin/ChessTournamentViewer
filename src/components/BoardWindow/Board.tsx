@@ -19,7 +19,12 @@ const ARROW_DELAY_MS = 250;
 const UCI_MOVE = /^[a-h][1-8][a-h][1-8]/;
 const bareSan = (san: string) => san.replace(/[+#?!]+$/, "");
 
-type Position = { ply: number; playedSan: string[]; legalSan: Set<string> };
+type Position = {
+  ply: number;
+  /** The game's moves in SAN, asked for only when a line needs checking */
+  playedSan: () => string[];
+  legalSan: Set<string>;
+};
 
 /**
  * The move an engine line suggests in the position at `ply`. The line starts
@@ -41,9 +46,10 @@ function suggestedMove(
 
   const pv = info.pv.split(" ");
   const pvSan = info.pvSan?.split(" ") ?? [];
+  const played = offset > 0 ? playedSan() : [];
   for (let i = 0; i < offset; i++) {
-    const played = playedSan[info.ply + i];
-    if (!pvSan[i] || !played || bareSan(pvSan[i]) !== bareSan(played))
+    const san = played[info.ply + i];
+    if (!pvSan[i] || !san || bareSan(pvSan[i]) !== bareSan(san))
       return undefined;
   }
 
@@ -73,6 +79,9 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
   const shownFenRef = useRef<string>(null);
   const arrowTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const pendingArrowsRef = useRef<DrawShape[]>([]);
+  const playedSanRef = useRef<{ game: Chess960; key: string; san: string[] }>(
+    null
+  );
 
   useEffect(() => () => clearTimeout(arrowTimerRef.current ?? undefined), []);
 
@@ -102,31 +111,41 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
         const fen = game.fenAt(currentMoveNumber);
         const lastMove = game.moveAt(currentMoveNumber);
 
-        const position = {
-          ply: currentMoveNumber === -1 ? game.length() : currentMoveNumber,
-          playedSan: game.history(),
-          legalSan: new Set(new Chess960(fen).moves().map(bareSan)),
-        };
-        const arrow = (move: string, brush: string): DrawShape => ({
-          orig: move.slice(0, 2) as Square,
-          dest: move.slice(2, 4) as Square,
-          brush,
-        });
-
         const arrows: DrawShape[] = [];
+        if (liveInfos) {
+          const position: Position = {
+            ply: currentMoveNumber === -1 ? game.length() : currentMoveNumber,
+            playedSan: () => {
+              // history() replays the whole game: keep it until the game changes
+              const key = `${game.length()} ${game.fen()}`;
+              const cached = playedSanRef.current;
+              if (cached?.game === game && cached.key === key)
+                return cached.san;
+              const san = game.history();
+              playedSanRef.current = { game, key, san };
+              return san;
+            },
+            legalSan: new Set(new Chess960(fen).moves().map(bareSan)),
+          };
+          const arrow = (move: string, brush: string): DrawShape => ({
+            orig: move.slice(0, 2) as Square,
+            dest: move.slice(2, 4) as Square,
+            brush,
+          });
 
-        const moveWhite = suggestedMove(liveInfos?.white.liveInfo, position);
-        const moveBlack = suggestedMove(liveInfos?.black.liveInfo, position);
-        if (moveWhite)
-          arrows.push(
-            arrow(moveWhite, moveWhite === moveBlack ? "agree" : "white")
-          );
-        if (moveBlack && moveBlack !== moveWhite)
-          arrows.push(arrow(moveBlack, "black"));
+          const moveWhite = suggestedMove(liveInfos.white.liveInfo, position);
+          const moveBlack = suggestedMove(liveInfos.black.liveInfo, position);
+          if (moveWhite)
+            arrows.push(
+              arrow(moveWhite, moveWhite === moveBlack ? "agree" : "white")
+            );
+          if (moveBlack && moveBlack !== moveWhite)
+            arrows.push(arrow(moveBlack, "black"));
 
-        for (const color of ["green", "red", "blue"] as const) {
-          const move = suggestedMove(liveInfos?.[color].liveInfo, position);
-          if (move) arrows.push(arrow(move, color));
+          for (const color of ["green", "red", "blue"] as const) {
+            const move = suggestedMove(liveInfos[color].liveInfo, position);
+            if (move) arrows.push(arrow(move, color));
+          }
         }
 
         const config: Config = {
