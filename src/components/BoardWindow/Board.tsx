@@ -171,7 +171,6 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
             },
             enabled: false,
             eraseOnMovablePieceClick: false,
-            shapes: arrows,
           },
           fen,
           ...(lastMove
@@ -181,6 +180,10 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
 
         requestAnimationFrame(() => {
           boardRef.current?.set(config);
+          // Arrows are set apart from the position: chessground leaves shapes
+          // passed to set() undrawn until the piece animation ends, so the
+          // arrows of an earlier move stayed up while stepping through moves.
+          boardRef.current?.setAutoShapes(arrows);
         });
         lastBoardUpdateRef.current = new Date().getTime();
       },
