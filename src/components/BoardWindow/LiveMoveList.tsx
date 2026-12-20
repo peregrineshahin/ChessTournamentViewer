@@ -7,14 +7,14 @@ import { useInterval } from "../../hooks/useInterval";
 
 const LiveMoveList = memo(() => {
   const game = useLiveInfo((state) => state.game);
+  // Subscribed, not polled with the rest: the highlight has to follow every
+  // step when the arrow keys are held (~30 per second).
+  const currentMoveNumber = useLiveInfo((state) => state.currentMoveNumber);
 
   const [moves, setMoves] = useState<string[]>([]);
-  const [currentMoveNumber, setCurrentMoveNumber] = useState(-1);
   const [bookMoves, setBookMoves] = useState(-1);
 
   useInterval((state) => {
-    setCurrentMoveNumber(state.currentMoveNumber);
-
     setMoves((previous) => {
       if (shallow(previous, state.moves)) return previous;
       return state.moves;
