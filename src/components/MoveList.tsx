@@ -136,6 +136,27 @@ const MoveList = memo(
       }
     }, [moves.length, currentMoveNumber, controllers]);
 
+    // Keep the selected move in view when stepping through the list. Only the
+    // list scrolls, never the page around it. Measured in the next frame, so
+    // holding an arrow key doesn't force a layout for every move.
+    useEffect(() => {
+      if (!controllers || currentMoveNumber === -1) return;
+      const frame = requestAnimationFrame(() => {
+        const list = moveListRef.current;
+        const move = list?.querySelector(".currentMove");
+        if (!list || !move) return;
+
+        const listRect = list.getBoundingClientRect();
+        const moveRect = move.getBoundingClientRect();
+        if (moveRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - moveRect.top;
+        } else if (moveRect.bottom > listRect.bottom) {
+          list.scrollTop += moveRect.bottom - listRect.bottom;
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }, [currentMoveNumber, controllers]);
+
     const undoAllMoves = useCallback(() => {
       setCurrentMoveNumber(() => 0);
       const el = moveListRef.current;
