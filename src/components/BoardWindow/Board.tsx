@@ -5,10 +5,49 @@ import type { Config } from "@lichess-org/chessground/config";
 import type { DrawShape } from "@lichess-org/chessground/draw";
 import type { LiveEngineDataEntry } from "../../LiveInfo";
 import { Chess960, type Square } from "../../chess.js/chess";
+import type { CCCLiveInfo } from "../../types";
 import "./Board.css";
 import { useSettings } from "@/context/KibitzerSettings";
 
 const BOARD_THROTTLE_MS = 50;
+
+const UCI_MOVE = /^[a-h][1-8][a-h][1-8]/;
+const bareSan = (san: string) => san.replace(/[+#?!]+$/, "");
+
+type Position = { ply: number; playedSan: string[]; legalSan: Set<string> };
+
+/**
+ * The move an engine line suggests in the position at `ply`. The line starts
+ * in the position the engine searched (`info.ply`), so the moves played since
+ * are skipped, as long as the line predicted them. Searching the line for the
+ * first legal move instead picked up the engine's own move once played, when
+ * the other side had one written the same (O-O, cxd5), and drew it as an arrow
+ * for the side not to move.
+ */
+function suggestedMove(
+  liveInfo: CCCLiveInfo | undefined,
+  { ply, playedSan, legalSan }: Position
+) {
+  if (!liveInfo) return undefined;
+  const { info } = liveInfo;
+
+  const offset = ply - info.ply;
+  if (offset < 0) return undefined;
+
+  const pv = info.pv.split(" ");
+  const pvSan = info.pvSan?.split(" ") ?? [];
+  for (let i = 0; i < offset; i++) {
+    const played = playedSan[info.ply + i];
+    if (!pvSan[i] || !played || bareSan(pvSan[i]) !== bareSan(played))
+      return undefined;
+  }
+
+  const move = pv[offset];
+  const san = pvSan[offset];
+  if (!move || !UCI_MOVE.test(move) || !san || !legalSan.has(bareSan(san)))
+    return undefined;
+  return move;
+}
 
 export type BoardHandle = {
   updateBoard: (
@@ -52,59 +91,31 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
         const fen = game.fenAt(currentMoveNumber);
         const lastMove = game.moveAt(currentMoveNumber);
 
+        const position = {
+          ply: currentMoveNumber === -1 ? game.length() : currentMoveNumber,
+          playedSan: game.history(),
+          legalSan: new Set(new Chess960(fen).moves().map(bareSan)),
+        };
+        const arrow = (move: string, brush: string): DrawShape => ({
+          orig: move.slice(0, 2) as Square,
+          dest: move.slice(2, 4) as Square,
+          brush,
+        });
+
         const arrows: DrawShape[] = [];
-        const legalMoves = new Chess960(fen).moves();
 
-        let moveWhite: string | null = null;
-        if (liveInfos?.white.liveInfo) {
-          const pv = liveInfos.white.liveInfo.info.pv.split(" ");
-          const pvSan = liveInfos.white.liveInfo.info.pvSan?.split(" ") ?? [];
-
-          const nextMove =
-            pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
-          if (nextMove && nextMove.length >= 4) {
-            moveWhite = nextMove;
-            arrows.push({
-              orig: (nextMove.slice(0, 2) as Square) || "a1",
-              dest: (nextMove.slice(2, 4) as Square) || "a1",
-              brush: liveInfos.white.liveInfo.info.color,
-            });
-          }
-        }
-
-        if (liveInfos?.black.liveInfo) {
-          const pv = liveInfos.black.liveInfo.info.pv.split(" ");
-          const pvSan = liveInfos.black.liveInfo.info.pvSan?.split(" ") ?? [];
-
-          const nextMove =
-            pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
-          if (nextMove && nextMove === moveWhite) {
-            arrows[0].brush = "agree";
-          } else if (nextMove && nextMove.length >= 4) {
-            arrows.push({
-              orig: (nextMove.slice(0, 2) as Square) || "a1",
-              dest: (nextMove.slice(2, 4) as Square) || "a1",
-              brush: liveInfos.black.liveInfo.info.color,
-            });
-          }
-        }
+        const moveWhite = suggestedMove(liveInfos?.white.liveInfo, position);
+        const moveBlack = suggestedMove(liveInfos?.black.liveInfo, position);
+        if (moveWhite)
+          arrows.push(
+            arrow(moveWhite, moveWhite === moveBlack ? "agree" : "white")
+          );
+        if (moveBlack && moveBlack !== moveWhite)
+          arrows.push(arrow(moveBlack, "black"));
 
         for (const color of ["green", "red", "blue"] as const) {
-          if (liveInfos?.[color].liveInfo) {
-            const liveInfo = liveInfos[color].liveInfo.info;
-            const pv = liveInfo.pv.split(" ");
-            const pvSan = liveInfo?.pvSan?.split(" ") ?? [];
-
-            const nextMove =
-              pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
-            if (nextMove && nextMove.length >= 4) {
-              arrows.push({
-                orig: (nextMove.slice(0, 2) as Square) || "a1",
-                dest: (nextMove.slice(2, 4) as Square) || "a1",
-                brush: color,
-              });
-            }
-          }
+          const move = suggestedMove(liveInfos?.[color].liveInfo, position);
+          if (move) arrows.push(arrow(move, color));
         }
 
         const config: Config = {
